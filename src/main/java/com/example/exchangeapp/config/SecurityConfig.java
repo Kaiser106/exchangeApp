@@ -1,4 +1,4 @@
-package com.exchangeApp.config;
+package com.example.exchangeapp.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -24,14 +24,12 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-                        // SSE endpointine sadece token'i olanlar baglanabilsin diye permitAll kaldirdik (authenticated yaptik)
+                        .requestMatchers("/user/**").permitAll() // <-- BURASI DEĞİŞTİ
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
         return http.build();
     }
 }

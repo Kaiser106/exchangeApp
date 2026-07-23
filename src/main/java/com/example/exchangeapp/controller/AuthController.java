@@ -1,10 +1,10 @@
-package com.exchangeApp.controller;
+package com.example.exchangeapp.controller;
 
-import com.exchangeApp.dto.request.LoginRequest;
-import com.exchangeApp.dto.request.RegisterRequest;
-import com.exchangeApp.dto.response.AuthResponse;
-import com.exchangeApp.dto.response.DataResult;
-import com.exchangeApp.service.IAuthService;
+import com.example.exchangeapp.dto.request.LoginRequest;
+import com.example.exchangeapp.dto.request.RegisterRequest;
+import com.example.exchangeapp.dto.response.AuthResponse;
+import com.example.exchangeapp.dto.response.DataResult;
+import com.example.exchangeapp.service.IAuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/user")
 @RequiredArgsConstructor
 public class AuthController {
 

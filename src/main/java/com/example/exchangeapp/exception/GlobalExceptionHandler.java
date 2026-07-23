@@ -1,7 +1,7 @@
-package com.exchangeApp.exception;
+package com.example.exchangeapp.exception;
 
-import com.exchangeApp.constant.Messages;
-import com.exchangeApp.dto.response.ErrorDataResult;
+import com.example.exchangeapp.constant.Messages;
+import com.example.exchangeapp.dto.response.ErrorDataResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;

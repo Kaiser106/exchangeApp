@@ -1,6 +1,6 @@
-package com.exchangeApp.controller;
+package com.example.exchangeapp.controller;
 
-import com.exchangeApp.service.IExchangeRateService;
+import com.example.exchangeapp.service.IExchangeRateService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
-@RequestMapping("/api/v1/exchange-rates")
+@RequestMapping("/exchange-rates")
 @RequiredArgsConstructor
 @Slf4j
 public class ExchangeRateController {

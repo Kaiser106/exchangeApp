@@ -1,6 +1,6 @@
-package com.exchangeApp.dto.request;
+package com.example.exchangeapp.dto.request;
 
-import com.exchangeApp.constant.Messages;
+import com.example.exchangeapp.constant.Messages;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;

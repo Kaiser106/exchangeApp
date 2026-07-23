@@ -1,14 +1,14 @@
-package com.exchangeApp.service;
+package com.example.exchangeapp.service;
 
-import com.exchangeApp.constant.Messages;
-import com.exchangeApp.dto.request.LoginRequest;
-import com.exchangeApp.dto.request.RegisterRequest;
-import com.exchangeApp.dto.response.AuthResponse;
-import com.exchangeApp.dto.response.DataResult;
-import com.exchangeApp.dto.response.SuccessDataResult;
-import com.exchangeApp.entity.Role;
-import com.exchangeApp.entity.User;
-import com.exchangeApp.repository.IUserRepository;
+import com.example.exchangeapp.constant.Messages;
+import com.example.exchangeapp.dto.request.LoginRequest;
+import com.example.exchangeapp.dto.request.RegisterRequest;
+import com.example.exchangeapp.dto.response.AuthResponse;
+import com.example.exchangeapp.dto.response.DataResult;
+import com.example.exchangeapp.dto.response.SuccessDataResult;
+import com.example.exchangeapp.entity.Role;
+import com.example.exchangeapp.entity.User;
+import com.example.exchangeapp.repository.IUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,8 +27,7 @@ public class AuthService implements IAuthService {
     @Override
     public DataResult<AuthResponse> register(RegisterRequest request) {
         var user = User.builder()
-                .firstname(request.getFirstname())
-                .lastname(request.getLastname())
+                .username(request.getUsername()) // Güncellendi
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.USER)

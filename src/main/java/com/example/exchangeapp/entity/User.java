@@ -1,4 +1,4 @@
-package com.exchangeApp.entity;
+package com.example.exchangeapp.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -24,11 +24,12 @@ public class User implements UserDetails {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    private String firstname;
-    private String lastname;
+    @Column(unique = true)
+    private String username;
 
     @Column(unique = true)
     private String email;
+
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -42,8 +43,13 @@ public class User implements UserDetails {
     @Override
     public String getPassword() { return password; }
 
+    // Spring Security auth işlemleri için eşsiz (unique) anahtar olarak bu metodu arar.
+    // Login işlemleri email ile yapıldığı için burada email döndürüyoruz.
     @Override
     public String getUsername() { return email; }
+
+    // Veritabanındaki 'username' kolonunu çekmek istediğinde bu metodu kullanabilirsin.
+    public String getDisplayUsername() { return username; }
 
     @Override
     public boolean isAccountNonExpired() { return true; }

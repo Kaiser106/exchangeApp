@@ -1,4 +1,4 @@
-package com.exchangeApp.constant;
+package com.example.exchangeapp.constant;
 
 public class Messages {
     private Messages() {}
@@ -10,5 +10,7 @@ public class Messages {
     public static final String EMAIL_NOT_BLANK = "Email alanı boş bırakılamaz.";
     public static final String EMAIL_INVALID = "Geçerli bir email adresi giriniz.";
     public static final String PASSWORD_SIZE = "Şifreniz en az 6 karakter uzunluğunda olmalıdır.";
-    public static final String NAME_NOT_BLANK = "İsim veya soyisim boş bırakılamaz.";
+
+
+    public static final String USERNAME_NOT_BLANK = "Kullanıcı adı boş bırakılamaz.";
 }

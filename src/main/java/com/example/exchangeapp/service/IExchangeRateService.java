@@ -1,4 +1,4 @@
-package com.exchangeApp.service;
+package com.example.exchangeapp.service;
 
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 

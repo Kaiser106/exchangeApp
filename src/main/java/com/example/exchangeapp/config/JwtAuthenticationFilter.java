@@ -1,6 +1,6 @@
-package com.exchangeApp.config;
+package com.example.exchangeapp.config;
 
-import com.exchangeApp.service.JwtService;
+import com.example.exchangeapp.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

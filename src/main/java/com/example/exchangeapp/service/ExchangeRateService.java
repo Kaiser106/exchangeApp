@@ -1,6 +1,6 @@
-package com.exchangeApp.service;
+package com.example.exchangeapp.service;
 
-import com.exchangeApp.dto.response.ExchangeRateResponse;
+import com.example.exchangeapp.dto.response.ExchangeRateResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;

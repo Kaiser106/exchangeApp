@@ -1,6 +1,6 @@
-package com.exchangeApp.config;
+package com.example.exchangeapp.config;
 
-import com.exchangeApp.repository.IUserRepository;
+import com.example.exchangeapp.repository.IUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

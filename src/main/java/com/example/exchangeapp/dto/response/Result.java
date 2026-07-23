@@ -1,4 +1,4 @@
-package com.exchangeApp.dto.response;
+package com.example.exchangeapp.dto.response;
 
 import lombok.Getter;
 

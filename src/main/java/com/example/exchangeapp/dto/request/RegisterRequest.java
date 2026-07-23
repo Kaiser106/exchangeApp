@@ -1,6 +1,6 @@
-package com.exchangeApp.dto.request;
+package com.example.exchangeapp.dto.request;
 
-import com.exchangeApp.constant.Messages;
+import com.example.exchangeapp.constant.Messages;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -14,11 +14,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RegisterRequest {
-    @NotBlank(message = Messages.NAME_NOT_BLANK)
-    private String firstname;
 
-    @NotBlank(message = Messages.NAME_NOT_BLANK)
-    private String lastname;
+    @NotBlank(message = Messages.USERNAME_NOT_BLANK)
+    private String username;
 
     @NotBlank(message = Messages.EMAIL_NOT_BLANK)
     @Email(message = Messages.EMAIL_INVALID)

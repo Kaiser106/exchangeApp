@@ -1,6 +1,6 @@
-package com.exchangeApp.repository;
+package com.example.exchangeapp.repository;
 
-import com.exchangeApp.entity.User;
+import com.example.exchangeapp.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 

@@ -1,4 +1,4 @@
-package com.exchangeApp.config;
+package com.example.exchangeapp.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;

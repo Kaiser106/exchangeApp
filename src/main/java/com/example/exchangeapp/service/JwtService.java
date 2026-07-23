@@ -1,4 +1,4 @@
-package com.exchangeApp.service;
+package com.example.exchangeapp.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
