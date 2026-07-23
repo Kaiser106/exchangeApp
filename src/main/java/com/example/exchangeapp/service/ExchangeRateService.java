@@ -22,11 +22,23 @@ public class ExchangeRateService implements IExchangeRateService {
         SseEmitter emitter = new SseEmitter(600000L);
         emitters.add(emitter);
 
-        log.info("Yeni bir istemci SSE akışına bağlandı. Toplam: {}", emitters.size());
+        log.info("Yeni bir istemci SSE akışına bağlandı. Toplam istemci sayısı: {}", emitters.size());
 
-        emitter.onCompletion(() -> emitters.remove(emitter));
-        emitter.onTimeout(() -> emitters.remove(emitter));
-        emitter.onError((e) -> emitters.remove(emitter));
+        // Callback'lerin içerisine loglar eklendi
+        emitter.onCompletion(() -> {
+            log.info("İstemci bağlantısı normal bir şekilde tamamlandı/kapatıldı.");
+            emitters.remove(emitter);
+        });
+
+        emitter.onTimeout(() -> {
+            log.warn("İstemci bağlantısı zaman aşımına (timeout) uğradı.");
+            emitters.remove(emitter);
+        });
+
+        emitter.onError((e) -> {
+            log.error("İstemci bağlantısında beklenmeyen bir hata oluştu: {}", e.getMessage());
+            emitters.remove(emitter);
+        });
 
         return emitter;
     }
@@ -48,6 +60,13 @@ public class ExchangeRateService implements IExchangeRateService {
                         .name("exchange-rates")
                         .data(currentRates));
             } catch (IOException e) {
+
+                log.error("İstemciye veri gönderilirken hata oluştu. Bağlantı koparılıyor. Hata: {}", e.getMessage());
+
+
+                emitter.completeWithError(e);
+
+
                 emitters.remove(emitter);
             }
         }
