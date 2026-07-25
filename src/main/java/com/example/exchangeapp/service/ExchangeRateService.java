@@ -28,12 +28,13 @@ public class ExchangeRateService implements IExchangeRateService {
     private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
     private final RestTemplate restTemplate;
 
+    // application.properties dosyasındaki API anahtarımızı buraya çekiyoruz
     @Value("${collectapi.key}")
     private String apiKey;
 
     @Override
     public SseEmitter subscribe() {
-        SseEmitter emitter = new SseEmitter(600000L);
+        SseEmitter emitter = new SseEmitter(600000L); // 10 Dakika timeout
         emitters.add(emitter);
 
         log.info("Yeni bir istemci SSE akışına bağlandı. Toplam: {}", emitters.size());
@@ -57,35 +58,70 @@ public class ExchangeRateService implements IExchangeRateService {
     @Override
     @Scheduled(fixedRate = 10000) // Her 10 saniyede bir çalışır
     public void fetchAndPublishRates() {
+        // SSE akışını dinleyen kimse yoksa boşuna API'ye istek atıp limitlerimizi tüketmiyoruz!
         if (emitters.isEmpty()) return;
 
         try {
+            // CollectAPI için zorunlu Header (Başlık) ayarları
             HttpHeaders headers = new HttpHeaders();
             headers.set("content-type", "application/json");
-            headers.set("authorization", "apikey " + apiKey); // CollectAPI authorization formatı
+            // API key'in başında "apikey " ifadesi zaten application.properties içinde olduğu için direkt veriyoruz[cite: 5].
+            headers.set("authorization", apiKey);
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
-            // 1. Dolar Kurunu Çekme (Örn: CollectAPI ekonomi/dolar endpoint'i)
-            String currencyUrl = "https://api.collect.api/economy/currency-to-all?base=USD"; // Veya ilgili endpoint
-            // Not: CollectAPI dökümanındaki güncel endpoint adresini buraya yazabilirsin.
+            // 1. DOLAR KURU İÇİN İSTEK ATILIYOR
+            ResponseEntity<CollectApiCurrencyResponse> currencyResponse = restTemplate.exchange(
+                    "https://api.collectapi.com/economy/allCurrency",
+                    HttpMethod.GET,
+                    entity,
+                    CollectApiCurrencyResponse.class
+            );
 
-            // Simüle edilmiş gerçek API çekim yapısı yerine örnek Dolar ve Gram Altın parse etme:
-            double usdValue = 34.20; // API'den gelen değer
-            double goldValue = 2750.00; // API'den gelen değer
+            double usdValue = 0.0;
+            if (currencyResponse.getBody() != null && currencyResponse.getBody().isSuccess()) {
+                // Listeden USD olanı bulup değerini çekiyoruz
+                usdValue = currencyResponse.getBody().getResult().stream()
+                        .filter(c -> "USD".equals(c.getCode()))
+                        .findFirst()
+                        .map(CollectApiCurrencyResponse.CurrencyItem::getBuying)
+                        .orElse(0.0);
+            }
 
-            // Gerçek istek örneği (Döviz için):
-            // ResponseEntity<CollectApiCurrencyResponse> currencyResponse = restTemplate.exchange(
-            //     "https://api.collectapi.com/economy/all-currency", HttpMethod.GET, entity, CollectApiCurrencyResponse.class
-            // );
+            // 2. GRAM ALTIN KURU İÇİN İSTEK ATILIYOR
+            ResponseEntity<CollectApiGoldResponse> goldResponse = restTemplate.exchange(
+                    "https://api.collectapi.com/economy/goldPrice",
+                    HttpMethod.GET,
+                    entity,
+                    CollectApiGoldResponse.class
+            );
 
+            double goldValue = 0.0;
+            if (goldResponse.getBody() != null && goldResponse.getBody().isSuccess()) {
+                // Listeden Gram Altın'ı bulup değerini çekiyoruz
+                goldValue = goldResponse.getBody().getResult().stream()
+                        .filter(g -> "Gram Altın".equals(g.getName()))
+                        .findFirst()
+                        .map(g -> {
+                            try {
+                                // CollectAPI String olarak döndüğü için ondalıklı sayıya dönüştürüyoruz (Gerekirse virgülü noktaya çevirerek)
+                                return Double.parseDouble(g.getBuying().replace(",", "."));
+                            } catch (Exception e) {
+                                return 0.0;
+                            }
+                        })
+                        .orElse(0.0);
+            }
+
+            // Çekilen canlı veriler ile yanıt objemizi hazırlıyoruz
             ExchangeRateResponse currentRates = ExchangeRateResponse.builder()
                     .usdRate(usdValue)
                     .goldRate(goldValue)
                     .timestamp(LocalDateTime.now())
                     .build();
 
-            log.info("Canlı kurlar başarıyla çekildi ve istemcilere iletiliyor.");
+            log.info("Canlı kurlar çekildi! USD: {}, Altın: {}", usdValue, goldValue);
 
+            // Bağlı olan tüm istemcilere (Postman, Frontend) veriyi fırlat
             for (SseEmitter emitter : emitters) {
                 try {
                     emitter.send(SseEmitter.event()
@@ -99,7 +135,7 @@ public class ExchangeRateService implements IExchangeRateService {
             }
 
         } catch (Exception e) {
-            log.error("CollectAPI'den veriler çekilirken hata oluştu: {}", e.getMessage());
+            log.error("CollectAPI'den veriler çekilirken ağ/sunucu hatası oluştu: {}", e.getMessage());
         }
     }
 }
