@@ -28,7 +28,6 @@ public class ExchangeRateService implements IExchangeRateService {
     private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
     private final RestTemplate restTemplate;
 
-    // application.properties dosyasındaki API anahtarımızı buraya çekiyoruz
     @Value("${collectapi.key}")
     private String apiKey;
 
@@ -55,87 +54,97 @@ public class ExchangeRateService implements IExchangeRateService {
         return emitter;
     }
 
+    // ARTIK SADECE BİR ORKESTRATÖR (YÖNETİCİ) GİBİ ÇALIŞIYOR
     @Override
-    @Scheduled(fixedRate = 10000) // Her 10 saniyede bir çalışır
+    @Scheduled(fixedRate = 10000)
     public void fetchAndPublishRates() {
-        // SSE akışını dinleyen kimse yoksa boşuna API'ye istek atıp limitlerimizi tüketmiyoruz!
         if (emitters.isEmpty()) return;
 
         try {
-            // CollectAPI için zorunlu Header (Başlık) ayarları
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("content-type", "application/json");
-            // API key'in başında "apikey " ifadesi zaten application.properties içinde olduğu için direkt veriyoruz[cite: 5].
-            headers.set("authorization", apiKey);
-            HttpEntity<String> entity = new HttpEntity<>(headers);
+            HttpEntity<String> entity = prepareHttpEntity();
 
-            // 1. DOLAR KURU İÇİN İSTEK ATILIYOR
-            ResponseEntity<CollectApiCurrencyResponse> currencyResponse = restTemplate.exchange(
-                    "https://api.collectapi.com/economy/allCurrency",
-                    HttpMethod.GET,
-                    entity,
-                    CollectApiCurrencyResponse.class
-            );
+            double usdValue = fetchUsdRate(entity);
+            double goldValue = fetchGoldRate(entity);
 
-            double usdValue = 0.0;
-            if (currencyResponse.getBody() != null && currencyResponse.getBody().isSuccess()) {
-                // Listeden USD olanı bulup değerini çekiyoruz
-                usdValue = currencyResponse.getBody().getResult().stream()
-                        .filter(c -> "USD".equals(c.getCode()))
-                        .findFirst()
-                        .map(CollectApiCurrencyResponse.CurrencyItem::getBuying)
-                        .orElse(0.0);
-            }
-
-            // 2. GRAM ALTIN KURU İÇİN İSTEK ATILIYOR
-            ResponseEntity<CollectApiGoldResponse> goldResponse = restTemplate.exchange(
-                    "https://api.collectapi.com/economy/goldPrice",
-                    HttpMethod.GET,
-                    entity,
-                    CollectApiGoldResponse.class
-            );
-
-            double goldValue = 0.0;
-            if (goldResponse.getBody() != null && goldResponse.getBody().isSuccess()) {
-                // Listeden Gram Altın'ı bulup değerini çekiyoruz
-                goldValue = goldResponse.getBody().getResult().stream()
-                        .filter(g -> "Gram Altın".equals(g.getName()))
-                        .findFirst()
-                        .map(g -> {
-                            try {
-                                // CollectAPI String olarak döndüğü için ondalıklı sayıya dönüştürüyoruz (Gerekirse virgülü noktaya çevirerek)
-                                return Double.parseDouble(g.getBuying().replace(",", "."));
-                            } catch (Exception e) {
-                                return 0.0;
-                            }
-                        })
-                        .orElse(0.0);
-            }
-
-            // Çekilen canlı veriler ile yanıt objemizi hazırlıyoruz
             ExchangeRateResponse currentRates = ExchangeRateResponse.builder()
                     .usdRate(usdValue)
                     .goldRate(goldValue)
                     .timestamp(LocalDateTime.now())
                     .build();
 
-            log.info("Canlı kurlar çekildi! USD: {}, Altın: {}", usdValue, goldValue);
-
-            // Bağlı olan tüm istemcilere (Postman, Frontend) veriyi fırlat
-            for (SseEmitter emitter : emitters) {
-                try {
-                    emitter.send(SseEmitter.event()
-                            .name("exchange-rates")
-                            .data(currentRates));
-                } catch (IOException e) {
-                    log.error("İstemciye veri gönderilemedi, bağlantı koparılıyor: {}", e.getMessage());
-                    emitter.completeWithError(e);
-                    emitters.remove(emitter);
-                }
-            }
+            broadcastRates(currentRates);
 
         } catch (Exception e) {
-            log.error("CollectAPI'den veriler çekilirken ağ/sunucu hatası oluştu: {}", e.getMessage());
+            log.error("CollectAPI'den veriler çekilirken veya dağıtılırken hata oluştu: {}", e.getMessage());
+        }
+    }
+
+    // 1. SORUMLULUK: Sadece API İstek Başlıklarını (Header) Hazırlar
+    private HttpEntity<String> prepareHttpEntity() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("content-type", "application/json");
+        headers.set("authorization", apiKey);
+        return new HttpEntity<>(headers);
+    }
+
+    // 2. SORUMLULUK: Sadece Dolar (USD) Kurunu Çeker ve Parse Eder
+    private double fetchUsdRate(HttpEntity<String> entity) {
+        ResponseEntity<CollectApiCurrencyResponse> currencyResponse = restTemplate.exchange(
+                "https://api.collectapi.com/economy/allCurrency",
+                HttpMethod.GET,
+                entity,
+                CollectApiCurrencyResponse.class
+        );
+
+        if (currencyResponse.getBody() != null && currencyResponse.getBody().isSuccess()) {
+            return currencyResponse.getBody().getResult().stream()
+                    .filter(c -> "USD".equals(c.getCode()))
+                    .findFirst()
+                    .map(CollectApiCurrencyResponse.CurrencyItem::getBuying)
+                    .orElse(0.0);
+        }
+        return 0.0;
+    }
+
+    // 3. SORUMLULUK: Sadece Altın Kurunu Çeker ve Parse Eder
+    private double fetchGoldRate(HttpEntity<String> entity) {
+        ResponseEntity<CollectApiGoldResponse> goldResponse = restTemplate.exchange(
+                "https://api.collectapi.com/economy/goldPrice",
+                HttpMethod.GET,
+                entity,
+                CollectApiGoldResponse.class
+        );
+
+        if (goldResponse.getBody() != null && goldResponse.getBody().isSuccess()) {
+            return goldResponse.getBody().getResult().stream()
+                    .filter(g -> "Gram Altın".equals(g.getName()))
+                    .findFirst()
+                    .map(g -> {
+                        try {
+                            return Double.parseDouble(g.getBuying().replace(",", "."));
+                        } catch (Exception e) {
+                            return 0.0;
+                        }
+                    })
+                    .orElse(0.0);
+        }
+        return 0.0;
+    }
+
+    // 4. SORUMLULUK: Sadece Verileri İstemcilere Dağıtır ve Hataları Yönetir
+    private void broadcastRates(ExchangeRateResponse currentRates) {
+        log.info("Canlı kurlar dağıtılıyor! USD: {}, Altın: {}", currentRates.getUsdRate(), currentRates.getGoldRate());
+
+        for (SseEmitter emitter : emitters) {
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("exchange-rates")
+                        .data(currentRates));
+            } catch (IOException e) {
+                log.error("İstemciye veri gönderilemedi, bağlantı koparılıyor: {}", e.getMessage());
+                emitter.completeWithError(e);
+                emitters.remove(emitter);
+            }
         }
     }
 }
