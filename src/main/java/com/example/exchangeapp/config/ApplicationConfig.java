@@ -28,9 +28,7 @@ public class ApplicationConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService());
-
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }
@@ -44,10 +42,8 @@ public class ApplicationConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-}
-@Configuration
-public class AppConfig {
 
+    // Ayrı bir sınıf oluşturmak yerine RestTemplate Bean'ini doğrudan buraya ekliyoruz
     @Bean
     public RestTemplate restTemplate() {
         return new RestTemplate();
