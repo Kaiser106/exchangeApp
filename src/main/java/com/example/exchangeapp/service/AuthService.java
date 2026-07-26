@@ -27,7 +27,7 @@ public class AuthService implements IAuthService {
     @Override
     public DataResult<AuthResponse> register(RegisterRequest request) {
         var user = User.builder()
-                .username(request.getUsername()) // Güncellendi
+                .username(request.getUsername())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.USER)

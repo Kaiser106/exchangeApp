@@ -17,7 +17,7 @@ public class ExchangeRateController {
 
     private final IExchangeRateService exchangeRateService;
 
-    // Token zorunlu olduğu için Postman'dan istek atarken Bearer Token'ı girmelisin.
+
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter streamExchangeRates() {
         return exchangeRateService.subscribe();

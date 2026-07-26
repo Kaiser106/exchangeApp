@@ -43,7 +43,7 @@ public class ApplicationConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // Ayrı bir sınıf oluşturmak yerine RestTemplate Bean'ini doğrudan buraya ekliyoruz
+
     @Bean
     public RestTemplate restTemplate() {
         return new RestTemplate();
