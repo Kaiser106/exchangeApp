@@ -85,9 +85,15 @@ public class ExchangeRateService implements IExchangeRateService {
         headers.set("content-type", "application/json");
         headers.set("authorization", apiKey);
         return new HttpEntity<>(headers);
+
+
+
     }
 
+
     // 2. SORUMLULUK: Sadece Dolar (USD) Kurunu Çeker ve Parse Eder
+    //currencyResponse.getValue("result").get(0).getValue("name")
+
     private double fetchUsdRate(HttpEntity<String> entity) {
         ResponseEntity<CollectApiCurrencyResponse> currencyResponse = restTemplate.exchange(
                 "https://api.collectapi.com/economy/allCurrency",
@@ -95,6 +101,10 @@ public class ExchangeRateService implements IExchangeRateService {
                 entity,
                 CollectApiCurrencyResponse.class
         );
+
+
+
+
 
         if (currencyResponse.getBody() != null && currencyResponse.getBody().isSuccess()) {
             return currencyResponse.getBody().getResult().stream()

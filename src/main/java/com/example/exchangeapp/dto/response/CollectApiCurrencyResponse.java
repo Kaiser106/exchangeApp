@@ -14,5 +14,6 @@ public class CollectApiCurrencyResponse {
         private String code;       // Örn: "USD"
         private double buying;
         private double selling;
+        private double rate;
     }
 }
